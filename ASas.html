@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Futbol Total</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0f;
+      --surface: #16181c;
+      --border: #252830;
+      --accent: #2ecc71;
+      --accent-dim: rgba(46,204,113,0.12);
+      --text: #e8eaed;
+      --muted: #7a7f8a;
+      --gold: #f0c040;
+      --epl-purple: #3d0075;
+      --laliga-orange: #ee7203;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-logo {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      white-space: nowrap;
+    }
+
+    .header-logo span { color: var(--text); }
+
+    .search-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      gap: 8px;
+    }
+
+    .search-bar svg { color: var(--muted); flex-shrink: 0; }
+
+    .search-bar input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+
+    .search-bar input::placeholder { color: var(--muted); }
+
+    .header-badges {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr 260px;
+      gap: 20px;
+      padding: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .league-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .epl-icon { background: var(--epl-purple); }
+    .laliga-icon { background: var(--laliga-orange); }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .season-tag {
+      margin-left: auto;
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+
+    /* TABLE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead th {
+      padding: 8px 10px;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+
+    thead th:nth-child(2) { text-align: left; padding-left: 6px; }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+    tbody tr:last-child { border-bottom: none; }
+
+    td {
+      padding: 9px 10px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    td.team-name {
+      text-align: left;
+      color: var(--text);
+      font-weight: 500;
+      padding-left: 6px;
+      white-space: nowrap;
+    }
+
+    td.rank {
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      width: 28px;
+    }
+
+    td.pts {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* top 4 highlight */
+    tbody tr.top { border-left: 2px solid var(--accent); }
+    tbody tr.top td.rank { color: var(--accent); }
+
+    /* ver más */
+    .ver-mas {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .ver-mas:hover {
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* REDES SOCIALES */
+    .social-card .card-title { font-size: 0.75rem; }
+
+    .social-list {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .social-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      transition: color 0.15s;
+    }
+
+    .social-item:hover { color: var(--accent); }
+
+    .social-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .social-handle {
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .social-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .ball-footer {
+      padding: 18px;
+      text-align: center;
+      font-size: 2.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr 1fr; }
+      .social-card { grid-column: 1 / -1; }
+      .social-list { flex-direction: row; flex-wrap: wrap; }
+    }
+
+    @media (max-width: 600px) {
+      main { grid-template-columns: 1fr; padding: 14px; }
+      header { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">⚽ Futbol<span>Total</span></div>
+  <div class="search-bar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Buscar equipos, jugadores, ligas..." />
+  </div>
+  <div class="header-badges">
+    <div class="badge">🏴󠁧󠁢󠁥󠁮󠁧󠁿</div>
+    <div class="badge">🇪🇸</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- PREMIER LEAGUE -->
+  <div class="card">
+    <div class="card-header">
+      <div class="league-icon epl-icon">🦁</div>
+      <span class="card-title">Premier League</span>
+      <span class="season-tag">25/26</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Equipo</th>
+          <th>PJ</th>
+          <th>G</th>
+          <th>P</th>
+          <th>PTS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="top"><td class="rank">1</td><td class="team-name">Manchester City</td><td>36</td><td>28</td><td>4</td><td class="pts">86</td></tr>
+        <tr class="top"><td class="rank">2</td><td class="team-name">Arsenal</td><td>36</td><td>26</td><td>4</td><td class="pts">84</td></tr>
+        <tr class="top"><td class="rank">3</td><td class="team-name">Liverpool</td><td>36</td><td>25</td><td>5</td><td class="pts">82</td></tr>
+        <tr class="top"><td class="rank">4</td><td class="team-name">Aston Villa</td><td>36</td><td>21</td><td>9</td><td class="pts">68</td></tr>
+        <tr><td class="rank">5</td><td class="team-name">Tottenham</td><td>36</td><td>19</td><td>11</td><td class="pts">63</td></tr>
+        <tr><td class="rank">6</td><td class="team-name">Manchester Utd</td><td>36</td><td>18</td><td>12</td><td class="pts">60</td></tr>
+        <tr><td class="rank">7</td><td class="team-name">Newcastle Utd</td><td>36</td><td>17</td><td>13</td><td class="pts">57</td></tr>
+        <tr><td class="rank">8</td><td class="team-name">Chelsea</td><td>36</td><td>17</td><td>13</td><td class="pts">55</td></tr>
+        <tr><td class="rank">9</td><td class="team-name">West Ham</td><td>36</td><td>15</td><td>15</td><td class="pts">52</td></tr>
+        <tr><td class="rank">10</td><td class="team-name">Brighton</td><td>36</td><td>14</td><td>16</td><td class="pts">50</td></tr>
+      </tbody>
+    </table>
+    <a href="#" class="ver-mas">VER MÁS →</a>
+  </div>
+
+  <!-- LALIGA — datos reales 25/26 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="league-icon laliga-icon">🔶</div>
+      <span class="card-title">LaLiga</span>
+      <span class="season-tag">25/26</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Equipo</th>
+          <th>PJ</th>
+          <th>G</th>
+          <th>P</th>
+          <th>PTS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="top"><td class="rank">1</td><td class="team-name">FC Barcelona</td><td>38</td><td>31</td><td>6</td><td class="pts">94</td></tr>
+        <tr class="top"><td class="rank">2</td><td class="team-name">Real Madrid</td><td>38</td><td>27</td><td>6</td><td class="pts">86</td></tr>
+        <tr class="top"><td class="rank">3</td><td class="team-name">Villarreal CF</td><td>38</td><td>22</td><td>10</td><td class="pts">72</td></tr>
+        <tr class="top"><td class="rank">4</td><td class="team-name">Atlético Madrid</td><td>38</td><td>21</td><td>11</td><td class="pts">69</td></tr>
+        <tr><td class="rank">5</td><td class="team-name">Real Betis</td><td>38</td><td>15</td><td>8</td><td class="pts">60</td></tr>
+        <tr><td class="rank">6</td><td class="team-name">Celta de Vigo</td><td>38</td><td>14</td><td>12</td><td class="pts">54</td></tr>
+        <tr><td class="rank">7</td><td class="team-name">Getafe CF</td><td>38</td><td>15</td><td>17</td><td class="pts">51</td></tr>
+        <tr><td class="rank">8</td><td class="team-name">Rayo Vallecano</td><td>38</td><td>12</td><td>12</td><td class="pts">50</td></tr>
+        <tr><td class="rank">9</td><td class="team-name">Valencia CF</td><td>38</td><td>13</td><td>15</td><td class="pts">49</td></tr>
+        <tr><td class="rank">10</td><td class="team-name">Real Sociedad</td><td>38</td><td>11</td><td>14</td><td class="pts">46</td></tr>
+      </tbody>
+    </table>
+    <a href="#" class="ver-mas">VER MÁS →</a>
+  </div>
+
+  <!-- REDES SOCIALES -->
+  <div class="card social-card">
+    <div class="card-header">
+      <span class="card-title">Redes Sociales</span>
+    </div>
+    <div class="social-list">
+      <a href="https://www.instagram.com/laliga/" target="_blank" class="social-item">
+        <div class="social-icon">📷</div>
+        <div>
+          <div class="social-handle">@laliga</div>
+          <div class="social-label">Instagram</div>
+        </div>
+      </a>
+      <a href="https://x.com/LaLiga" target="_blank" class="social-item">
+        <div class="social-icon">🐦</div>
+        <div>
+          <div class="social-handle">@LaLiga</div>
+          <div class="social-label">Twitter / X</div>
+        </div>
+      </a>
+      <a href="https://www.tiktok.com/@laliga" target="_blank" class="social-item">
+        <div class="social-icon">🎵</div>
+        <div>
+          <div class="social-handle">@laliga</div>
+          <div class="social-label">TikTok</div>
+        </div>
+      </a>
+      <a href="https://www.youtube.com/@LaLiga" target="_blank" class="social-item">
+        <div class="social-icon">▶️</div>
+        <div>
+          <div class="social-handle">@LaLiga</div>
+          <div class="social-label">YouTube</div>
+        </div>
+      </a>
+      <a href="https://web.facebook.com/profile.php?id=100044420049874" target="_blank" class="social-item">
+        <div class="social-icon">👤</div>
+        <div>
+          <div class="social-handle">LaLiga</div>
+          <div class="social-label">Facebook</div>
+        </div>
+      </a>
+    </div>
+    <div class="ball-footer">⚽</div>
+  </div>
+
+</main>
+
+</body>
+</html>
